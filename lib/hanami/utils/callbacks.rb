@@ -290,12 +290,10 @@ module Hanami
         def call(context, *args)
           callback_proc =
             if callback.respond_to?(:to_proc)
-              # Procs and 100% compatibles
-              callback
+              # Procs, method objects, etc.
+              callback.to_proc
             else
-              # Anything else that is callable
-              # NB: we convert to a proc because it's basically free and
-              # simplifies the code below, see: https://github.com/ruby/ruby/blob/973c45fcb3eb56df4f13d6aa54499e6ccb02809a/proc.c#L4204
+              # Any other callables.
               callback.method(:call).to_proc
             end
 

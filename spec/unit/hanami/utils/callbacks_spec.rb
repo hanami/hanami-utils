@@ -226,23 +226,8 @@ RSpec.describe Hanami::Utils::Callbacks::Chain do
 
     describe "when lambdas are passed" do
       before do
-        @chain.append ->         { logger.push "authenticate!" }
-        @chain.append ->(params) { logger.push "set_article: #{params[:id]}" }
-
-        @chain.run action, params
-      end
-
-      it "executes the callbacks" do
-        authenticate = action.logger.shift
-        expect(authenticate).to eq "authenticate!"
-
-        set_article = action.logger.shift
-        expect(set_article).to eq "set_article: #{params[:id]}"
-      end
-    end
-
-    describe "when lambdas with optional or splat params are passed" do
-      before do
+        @chain.append -> { logger.push "no_args" }
+        @chain.append ->(params) { logger.push "one_arg: #{params[:id]}" }
         @chain.append ->(params, extra = :default) { logger.push "optional: #{params[:id]}, #{extra}" }
         @chain.append ->(*args) { logger.push "splat: #{args.size}" }
         @chain.append ->(params, *rest) { logger.push "req_and_splat: #{params[:id]}, #{rest.size}" }
@@ -252,6 +237,8 @@ RSpec.describe Hanami::Utils::Callbacks::Chain do
 
       it "passes the arguments the lambdas accept" do
         expect(action.logger).to eq [
+          "no_args",
+          "one_arg: #{params[:id]}",
           "optional: #{params[:id]}, extra",
           "splat: 2",
           "req_and_splat: #{params[:id]}, 1"
@@ -271,38 +258,97 @@ RSpec.describe Hanami::Utils::Callbacks::Chain do
       end
     end
 
-    describe "when non-proc callables are passed" do
+    describe "when lambdas are given fewer arguments than they require" do
       before do
-        @chain.append AuthenticateCallback.new(action.logger)
-        @chain.append SetArticleCallback.new(action.logger)
-
-        @chain.run action, params
+        @chain.append ->(params, extra) {}
       end
 
-      it "executes the callbacks" do
-        authenticate = action.logger.shift
-        expect(authenticate).to eq "authenticate!"
-
-        set_article = action.logger.shift
-        expect(set_article).to eq "set_article: #{params[:id]}"
+      it "raises an error" do
+        expect { @chain.run action, params }.to raise_error(ArgumentError)
       end
     end
 
-    describe "when non-proc callables with splat params are passed" do
+    describe "when non-proc callables are passed" do
       before do
-        callable = Class.new {
+        splat_callable = Class.new {
           def initialize(logger) = @logger = logger
 
           def call(*args) = @logger.push "splat: #{args.size}"
         }
 
-        @chain.append callable.new(action.logger)
+        @chain.append AuthenticateCallback.new(action.logger)
+        @chain.append SetArticleCallback.new(action.logger)
+        @chain.append splat_callable.new(action.logger)
 
         @chain.run action, params, :extra
       end
 
-      it "passes all the arguments" do
-        expect(action.logger).to eq ["splat: 2"]
+      it "passes the arguments the callables accept" do
+        expect(action.logger).to eq [
+          "authenticate!",
+          "set_article: #{params[:id]}",
+          "splat: 2"
+        ]
+      end
+    end
+
+    describe "when Method objects are passed" do
+      let(:callbacks_object) {
+        Class.new {
+          attr_reader :logger
+
+          def initialize(logger) = @logger = logger
+
+          def no_args = logger.push "no_args: #{self.class.name}"
+
+          def one_arg(params) = logger.push "one_arg: #{params[:id]}"
+
+          def optional(params, extra = :default) = logger.push "optional: #{params[:id]}, #{extra}"
+
+          def splat(*args) = logger.push "splat: #{args.size}"
+
+          def req_and_splat(params, *rest) = logger.push "req_and_splat: #{params[:id]}, #{rest.size}"
+
+          def self.name = "CallbacksObject"
+        }.new(action.logger)
+      }
+
+      before do
+        @chain.append callbacks_object.method(:no_args)
+        @chain.append callbacks_object.method(:one_arg)
+        @chain.append callbacks_object.method(:optional)
+        @chain.append callbacks_object.method(:splat)
+        @chain.append callbacks_object.method(:req_and_splat)
+
+        @chain.run action, params, :extra
+      end
+
+      it "passes the arguments the methods accept" do
+        expect(action.logger).to eq [
+          "no_args: CallbacksObject",
+          "one_arg: #{params[:id]}",
+          "optional: #{params[:id]}, extra",
+          "splat: 2",
+          "req_and_splat: #{params[:id]}, 1"
+        ]
+      end
+    end
+
+    describe "when callables that also respond to #to_proc are passed" do
+      before do
+        callable = Class.new {
+          def call(*) = raise "should use #to_proc"
+
+          def to_proc = proc { |params, extra| logger.push "to_proc: #{params[:id]}, #{extra}" }
+        }
+
+        @chain.append callable.new
+
+        @chain.run action, params, :extra
+      end
+
+      it "executes the proc returned by #to_proc within the context" do
+        expect(action.logger).to eq ["to_proc: #{params[:id]}, extra"]
       end
     end
 
@@ -434,6 +480,20 @@ RSpec.describe Hanami::Utils::Callbacks::Callback do
 
     invokation = context.logger.shift
     expect(invokation).to eq("set_article: 23")
+  end
+
+  describe "when wrapping a Method object" do
+    let(:receiver) {
+      Class.new {
+        def whoami = self
+      }.new
+    }
+
+    let(:callback) { receiver.method(:whoami) }
+
+    it "executes with the method's receiver as self, not the given context" do
+      expect(@callback.call(Action.new, id: 23)).to be(receiver)
+    end
   end
 end
 
