@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- Lambdas and other non-proc callables in callbacks now receive only as many positional arguments as they accept (or all arguments, if they take a splat). Extra arguments are dropped, so they no longer raise an `ArgumentError`. Missing required arguments still raise an `ArgumentError`. (@ziggythehamster in #421)
+- Lambdas, `Method` objects and other non-proc callables in callbacks now receive only as many positional arguments as they accept (or all arguments, if they take a splat). Extra arguments are dropped, so they no longer raise an `ArgumentError`. Missing required arguments still raise an `ArgumentError`. (@ziggythehamster in #421, @timriley in #425)
 
 ### Deprecated
 
