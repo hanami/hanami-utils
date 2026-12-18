@@ -2,8 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Break Versioning](https://www.taoensso.com/break-versioning).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Break Versioning](https://www.taoensso.com/break-versioning).
 
 ## [Unreleased]
 
@@ -11,34 +10,32 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Changed
 
+- Lambdas and other non-proc callables in callbacks now receive only as many positional arguments as they accept (or all arguments, if they take a splat). Extra arguments are dropped, so they no longer raise an `ArgumentError`. Missing required arguments still raise an `ArgumentError`. (@ziggythehamster in #421)
+
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
+- Callbacks now support non-proc callables (any object that responds to `#call`) as intended. (@ziggythehamster in #421, @timriley in 7d4e89a)
+- `Hanami::Utils::Deprecation` reports the correct calling location on all Ruby engines and versions, including the latest JRuby. (@timriley in #423)
+
 ### Security
 
-[Unreleased]: https://github.com/hanami/hanami-utils/compare/v3.1.0.rc1...main
+[Unreleased]: https://github.com/hanami/hanami-utils/compare/v3.0.0...main
 
 ## [3.1.0.rc1] - 2026-11-27
 
-### Changed
+Pre-release. All changes are included in the 3.1.0 notes above. See the [3.1.0.rc1 CHANGELOG](https://github.com/hanami/hanami-utils/blob/v3.1.0.rc1/CHANGELOG.md) for the notes as released.
 
-- To be consistent, lambdas and callables in callbacks no longer enforce function arity (just like procs/blocks). (@ziggythehamster in #421)
-
-### Fixed
-
-- Callbacks now support non-proc callables as intended. (@ziggythehamster in #421, @timriley in #424)
-- `Hanami::Utils::Deprecation` reports the correct calling location on all Ruby engines and versions, including the latest JRuby. (@timriley in #423)
-
-[3.1.0.rc1]: https://github.com/hanami/hanami-utils/compare/v3.0.1...v3.1.0.rc1
+[3.1.0.rc1]: https://github.com/hanami/hanami-utils/compare/v3.0.0...v3.1.0.rc1
 
 ## [3.0.1] - 2026-07-03
 
 ### Changed
 
-- Allow BigDecimal versions 3 or 4. (@sandbergja in #419)
+- Allow BigDecimal 3.1 or newer, including version 4. (@sandbergja in #419)
 
 [3.0.1]: https://github.com/hanami/hanami-utils/compare/v3.0.0...v3.0.1
 
