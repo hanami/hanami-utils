@@ -10,20 +10,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- Lambdas, `Method` objects and other non-proc callables in callbacks now receive only as many positional arguments as they accept (or all arguments, if they take a splat). Extra arguments are dropped, so they no longer raise an `ArgumentError`. Missing required arguments still raise an `ArgumentError`. (@ziggythehamster in #421, @timriley in #425)
-
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
+### Security
+
+[Unreleased]: https://github.com/hanami/hanami-utils/compare/v3.1.0...main
+
+## [3.1.0] - 2026-12-21
+
+### Changed
+
+- Lambdas, `Method` objects and other non-proc callables in callbacks now receive only as many positional arguments as they accept (or all arguments, if they take a splat). Extra arguments are dropped, so they no longer raise an `ArgumentError`. Missing required arguments still raise an `ArgumentError`. (@ziggythehamster in #421, @timriley in #425)
+
+### Fixed
+
 - Callbacks now support non-proc callables (any object that responds to `#call`) as intended. (@ziggythehamster in #421, @timriley in 7d4e89a)
 - `Hanami::Utils::Deprecation` reports the correct calling location on all Ruby engines and versions, including the latest JRuby. (@timriley in #423)
 
-### Security
-
-[Unreleased]: https://github.com/hanami/hanami-utils/compare/v3.0.0...main
+[3.1.0]: https://github.com/hanami/hanami-utils/compare/v3.0.0...v3.1.0
 
 ## [3.1.0.rc1] - 2026-11-27
 
